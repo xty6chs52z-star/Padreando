@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍺 Pares del Cole - La Gran Escapada</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+:root {
+  --bg:#0d0d1a; --bg2:#1a1a2e; --panel:#16213e;
+  --gold:#f5c518; --red:#e74c3c; --green:#2ecc71;
+  --blue:#3498db; --purple:#9b59b6; --orange:#e67e22;
+  --teal:#1abc9c; --white:#ecf0f1; --gray:#7f8c8d;
+  --darkgray:#2c3e50; --beer:#f39c12; --magic:#e056fd;
+  --bladder:#00bcd4;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);font-family:'Press Start 2P',monospace;color:var(--white);min-height:100vh;overflow-x:hidden;}
+.screen{display:none;width:100%;min-height:100vh;}
+.screen.active{display:flex;flex-direction:column;align-items:center;}
+
+/* TITLE */
+#title-screen{background:linear-gradient(180deg,#0d0d1a 0%,#1a0a2e 50%,#0d1a0d 100%);justify-content:center;padding:20px;position:relative;overflow:hidden;}
+.stars{position:absolute;top:0;left:0;width:100%;height:100%;background-image:radial-gradient(1px 1px at 10% 15%,#fff 0%,transparent 100%),radial-gradient(1px 1px at 30% 5%,#fff 0%,transparent 100%),radial-gradient(1px 1px at 55% 20%,#fff 0%,transparent 100%),radial-gradient(1px 1px at 80% 8%,#fff 0%,transparent 100%),radial-gradient(1px 1px at 20% 38%,#fff 0%,transparent 100%),radial-gradient(1px 1px at 70% 42%,#ffa 0%,transparent 100%);pointer-events:none;}
+.title-logo{text-align:center;z-index:1;}
+.title-main{font-size:clamp(10px,3vw,18px);color:var(–gold);text-shadow:3px 3px 0 #7a6000,6px 6px 0 #3d3000;animation:titlePulse 2s ease-in-out infinite;line-height:1.6;margin-bottom:8px;}
+.title-sub{font-size:clamp(6px,1.5vw,10px);color:var(–beer);margin:14px 0;letter-spacing:2px;}
+@keyframes titlePulse{0%,100%{text-shadow:3px 3px 0 #7a6000,6px 6px 0 #3d3000;}50%{text-shadow:3px 3px 0 #c8a000,6px 6px 0 #7a6000,0 0 20px #f5c518;}}
+
+.btn{font-family:‘Press Start 2P’,monospace;font-size:clamp(6px,1.8vw,10px);padding:10px 18px;cursor:pointer;border:3px solid;background:transparent;transition:all 0.1s;margin:5px;display:inline-block;}
+.btn:active{transform:translate(2px,2px);}
+.btn-gold{color:var(–gold);border-color:var(–gold);box-shadow:4px 4px 0 #7a6000;}
+.btn-gold:hover{background:var(–gold);color:var(–bg);}
+.btn-blue{color:var(–blue);border-color:var(–blue);box-shadow:4px 4px 0 #1a4a7a;}
+.btn-blue:hover{background:var(–blue);color:var(–white);}
+.btn-red{color:var(–red);border-color:var(–red);box-shadow:4px 4px 0 #7a1a1a;}
+.btn-red:hover{background:var(–red);color:var(–white);}
+.btn-green{color:var(–green);border-color:var(–green);box-shadow:4px 4px 0 #1a7a3a;}
+.btn-green:hover{background:var(–green);color:var(–bg);}
+.btn-gray{color:var(–gray);border-color:var(–gray);box-shadow:3px 3px 0 #1a1a1a;}
+.btn-gray:hover{background:var(–darkgray);color:var(–white);}
+
+/* CHAR SELECT */
+#char-screen{background:var(–bg2);padding:14px;justify-content:flex-start;align-items:center;}
+.screen-title{font-size:clamp(8px,2vw,13px);color:var(–gold);text-align:center;margin:14px 0;text-shadow:2px 2px 0 #7a6000;}
+.chars-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;width:100%;max-width:980px;}
+.char-card{background:var(–panel);border:3px solid var(–darkgray);padding:12px;cursor:pointer;transition:all 0.1s;position:relative;}
+.char-card:hover,.char-card.sel{border-color:var(–gold);box-shadow:0 0 0 3px var(–gold);transform:translate(-2px,-2px);}
+.char-card.unavail{opacity:0.4;cursor:not-allowed;filter:grayscale(80%);}
+.char-card.unavail:hover{transform:none;border-color:var(–darkgray);box-shadow:none;}
+.unavail-badge{position:absolute;top:8px;right:8px;background:var(–red);color:white;font-size:5px;padding:3px 5px;border:2px solid #7a1a1a;}
+.char-header{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.char-name{font-size:clamp(8px,2vw,11px);color:var(–gold);margin-bottom:4px;}
+.char-class{font-size:5px;color:var(–gray);}
+.char-desc{font-size:5px;color:var(–white);line-height:2;margin-bottom:7px;}
+.stat-row{display:flex;align-items:center;gap:7px;margin:3px 0;}
+.stat-label{font-size:5px;color:var(–gray);width:60px;flex-shrink:0;}
+.stat-bar{flex:1;height:6px;background:var(–darkgray);border:1px solid #444;}
+.stat-fill{height:100%;}
+.sv .stat-fill{background:var(–green);}
+.sa .stat-fill{background:var(–blue);}
+.sf .stat-fill{background:var(–purple);}
+.char-skill{font-size:5px;color:var(–teal);margin-top:7px;padding:4px;border:1px dashed var(–teal);line-height:1.9;}
+
+/* GAME SCREEN */
+#game-screen{background:var(–bg);padding:0;justify-content:flex-start;align-items:stretch;}
+.hud{background:var(–panel);border-bottom:3px solid var(–darkgray);padding:5px 10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;}
+.hud-title{font-size:7px;color:var(–gold);}
+.hud-info{font-size:5px;color:var(–gray);}
+.money-display{font-size:7px;color:var(–gold);}
+.party-bars{display:flex;gap:5px;flex-wrap:wrap;}
+.party-bar{background:var(–bg2);border:2px solid var(–darkgray);padding:3px 6px;min-width:95px;}
+.party-bar.act{border-color:var(–gold);}
+.pb-name{font-size:5px;color:var(–white);margin-bottom:2px;}
+.pb-stats{display:flex;gap:4px;flex-wrap:wrap;}
+.pb-s{font-size:4px;}
+.pb-s span{color:var(–green);}
+.pb-s.dr span{color:var(–beer);}
+.pb-s.bl span{color:var(–bladder);}
+.pb-s.ko span{color:var(–red);}
+
+.bladder-section{padding:3px 10px;background:var(–bg2);border-bottom:2px solid var(–darkgray);display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.bl-entry{display:flex;align-items:center;gap:5px;}
+.bl-label{font-size:4px;color:var(–bladder);}
+.bl-bar-out{width:60px;height:6px;background:var(–darkgray);border:1px solid #444;}
+.bl-bar-in{height:100%;transition:width 0.3s;}
+
+#world-canvas{width:100%;max-height:150px;display:block;image-rendering:pixelated;}
+.location-tag{font-size:5px;color:var(–teal);text-align:center;padding:3px;border-top:1px solid var(–darkgray);background:var(–panel);}
+
+.battle-area{flex:1;display:flex;flex-direction:column;padding:8px;gap:7px;}
+.battle-scene{background:var(–panel);border:3px solid var(–darkgray);padding:12px;display:flex;justify-content:space-between;align-items:flex-end;min-height:100px;position:relative;overflow:hidden;}
+.scene-bg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:50px;opacity:0.04;pointer-events:none;}
+.ally-side,.enemy-side{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap;}
+.b-unit{display:flex;flex-direction:column;align-items:center;gap:2px;}
+.b-name{font-size:4px;color:var(–gray);text-align:center;max-width:65px;}
+.b-hp{font-size:4px;}
+.b-hp.g{color:var(–green);} .b-hp.o{color:var(–gold);} .b-hp.r{color:var(–red);}
+
+.battle-log{background:var(–bg2);border:2px solid var(–darkgray);padding:7px;height:85px;overflow-y:auto;font-size:6px;line-height:2.2;}
+.ll{color:var(–white);}
+.ll.g{color:var(–green);}
+.ll.b{color:var(–red);}
+.ll.i{color:var(–gold);}
+.ll.m{color:var(–magic);}
+.ll.bl{color:var(–bladder);}
+.ll.e{color:#ff9ff3;}
+
+.turn-ind{font-size:6px;color:var(–gold);text-align:center;padding:4px;animation:blink 1s step-start infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+.actions-panel{background:var(–panel);border:3px solid var(–darkgray);padding:8px;}
+.actions-title{font-size:6px;color:var(–gold);margin-bottom:7px;}
+.actions-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:5px;}
+.ab{font-family:‘Press Start 2P’,monospace;font-size:5px;padding:6px;cursor:pointer;border:2px solid;background:var(–bg2);text-align:left;color:var(–white);transition:all 0.1s;line-height:1.7;}
+.ab:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:2px 2px 0;}
+.ab:disabled{opacity:0.3;cursor:not-allowed;}
+.ab.drink{border-color:var(–beer);}
+.ab.drink:hover:not(:disabled){background:#3a2800;}
+.ab.water{border-color:var(–blue);}
+.ab.water:hover:not(:disabled){background:#0a1a3a;}
+.ab.magic{border-color:var(–magic);}
+.ab.magic:hover:not(:disabled){background:#2a0a3a;}
+.ab.toilet{border-color:var(–green);}
+.ab.toilet:hover:not(:disabled){background:#0a2a1a;}
+.ab.taxi{border-color:var(–blue);}
+.ab.taxi:hover:not(:disabled){background:#0a1a3a;}
+.ab.danger{border-color:var(–red);}
+.ab.danger:hover:not(:disabled){background:#2a0a0a;}
+.ab.walk{border-color:var(–teal);}
+.ab.walk:hover:not(:disabled){background:#0a2a2a;}
+.ab.special{border-color:var(–gold);}
+.ab.special:hover:not(:disabled){background:#2a2000;}
+.ab.bl-btn{border-color:var(–bladder);}
+.ab.bl-btn:hover:not(:disabled){background:#0a2a2a;}
+.ab.idea{border-color:var(–purple);}
+.ab.idea:hover:not(:disabled){background:#1a0a2a;}
+.ab-cost{font-size:4px;color:var(–gray);margin-top:2px;}
+
+/* EVENT OVERLAY */
+.ev-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.88);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px;}
+.ev-box{background:var(–panel);border:4px solid var(–gold);padding:20px;max-width:460px;width:100%;text-align:center;max-height:90vh;overflow-y:auto;}
+.ev-emoji{font-size:44px;margin-bottom:10px;}
+.ev-title{font-size:clamp(8px,2.5vw,13px);color:var(–gold);margin-bottom:10px;text-shadow:2px 2px 0 #7a6000;}
+.ev-desc{font-size:6px;color:var(–white);line-height:2.1;margin-bottom:14px;}
+.ev-actions{display:flex;flex-direction:column;gap:7px;}
+
+/* POKEMON BATTLE */
+.pkm-battle{background:var(–bg2);border:3px solid var(–purple);padding:14px;margin:8px 0;}
+.pkm-title{font-size:8px;color:var(–purple);margin-bottom:8px;text-align:center;}
+.pkm-combatants{display:flex;justify-content:space-around;margin-bottom:10px;flex-wrap:wrap;gap:8px;}
+.pkm-comb{text-align:center;}
+.pkm-comb-name{font-size:5px;color:var(–gray);margin-bottom:3px;}
+.pkm-hp-bar{width:90px;height:10px;background:var(–darkgray);border:2px solid #444;margin:0 auto;}
+.pkm-hp-fill{height:100%;background:var(–green);transition:width 0.4s;}
+.pkm-hp-text{font-size:5px;color:var(–white);margin-top:2px;}
+.pkm-moves{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px;}
+.pkm-move{font-family:‘Press Start 2P’,monospace;font-size:5px;padding:7px;cursor:pointer;border:2px solid var(–purple);background:var(–bg);color:var(–white);line-height:1.7;}
+.pkm-move:hover:not(:disabled){background:var(–purple);}
+.pkm-move:disabled{opacity:0.3;cursor:not-allowed;}
+.pkm-log{font-size:6px;color:var(–white);min-height:36px;line-height:2;padding:5px;background:var(–bg);border:1px solid var(–darkgray);margin-top:7px;}
+
+/* END */
+#end-screen{background:var(–bg2);justify-content:center;padding:28px 18px;text-align:center;}
+.end-title{font-size:clamp(10px,3vw,20px);margin-bottom:16px;text-shadow:3px 3px 0 #333;}
+.end-title.win{color:var(–gold);} .end-title.lose{color:var(–red);}
+.end-msg{font-size:clamp(6px,1.5vw,9px);color:var(–white);line-height:2.2;max-width:500px;margin:0 auto 18px;}
+.end-stats{background:var(–panel);border:3px solid var(–darkgray);padding:12px;max-width:400px;margin:0 auto 18px;text-align:left;}
+.end-stat{font-size:6px;color:var(–gray);margin:5px 0;}
+.end-stat span{color:var(–white);}
+
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(–bg);}
+::-webkit-scrollbar-thumb{background:var(–darkgray);}
+</style>
+
+</head>
+<body>
+
+<!-- TITLE -->
+
+<div id="title-screen" class="screen active">
+  <div class="stars"></div>
+  <div class="title-logo">
+    <div class="title-main">🍺 PARES DEL COLE 🍺</div>
+    <div class="title-main" style="font-size:clamp(8px,2vw,12px);color:#e67e22;">LA GRAN ESCAPADA</div>
+    <div class="title-sub">— RPG de Supervivència Nocturna —</div>
+    <div style="font-size:28px;margin:14px 0;letter-spacing:5px;">🍻🎮🍺🎯🎸</div>
+    <div style="font-size:5px;color:var(--gray);max-width:380px;margin:0 auto 18px;line-height:2.3;">
+      Xupitos del cambrer. Tardeo. 3 bars.<br>
+      El porter del Castell. Bufeta al límit.<br>
+      Una noia cau a sobre. Arribareu a casa?
+    </div>
+    <button class="btn btn-gold" onclick="showCharSelect()">▶ JUGAR</button>
+    <button class="btn btn-blue" onclick="showHelp()">? AJUDA</button>
+  </div>
+</div>
+
+<!-- CHAR SELECT -->
+
+<div id="char-screen" class="screen">
+  <div class="screen-title">👥 TRIA EL TEU PARE</div>
+  <div style="font-size:5px;color:var(--gray);margin-bottom:10px;text-align:center;">Tots van junts. Tu controles un.</div>
+  <div class="chars-grid" id="chars-grid"></div>
+  <div style="margin:12px 0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+    <button class="btn btn-gold" id="start-btn" onclick="startGame()" disabled>▶ SORTIR A DINAR!</button>
+    <button class="btn btn-gray" onclick="showScreen('title-screen')">← TORNAR</button>
+  </div>
+</div>
+
+<!-- GAME -->
+
+<div id="game-screen" class="screen">
+  <div class="hud">
+    <div>
+      <div class="hud-title">🍺 PARES DEL COLE</div>
+      <div class="hud-info" id="hud-phase">...</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <div class="money-display">💰<span id="money-disp">30</span>€</div>
+      <div class="party-bars" id="party-bars"></div>
+    </div>
+  </div>
+  <div class="bladder-section" id="bladder-section"></div>
+  <canvas id="world-canvas" width="800" height="150"></canvas>
+  <div class="location-tag" id="loc-tag">📍 — Torn <span id="turn-num">1</span></div>
+  <div class="battle-area">
+    <div class="battle-scene" id="battle-scene">
+      <div class="scene-bg" id="scene-bg">🍽️</div>
+      <div class="ally-side" id="ally-side"></div>
+      <div class="enemy-side" id="enemy-side"></div>
+    </div>
+    <div class="battle-log" id="battle-log"></div>
+    <div class="turn-ind" id="turn-ind">TORN DE: ?</div>
+    <div class="actions-panel">
+      <div class="actions-title" id="act-title">⚔️ QUÈ FAS?</div>
+      <div class="actions-grid" id="act-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- EVENT OVERLAY -->
+
+<div id="ev-overlay" class="ev-overlay" style="display:none;">
+  <div class="ev-box" id="ev-box"></div>
+</div>
+
+<!-- END -->
+
+<div id="end-screen" class="screen">
+  <div class="end-title" id="end-title">FI</div>
+  <div class="end-msg" id="end-msg"></div>
+  <div class="end-stats" id="end-stats"></div>
+  <button class="btn btn-gold" onclick="resetGame();showScreen('title-screen');">▶ JUGAR DE NOU</button>
+</div>
+
+<script>
+// ================================================================
+// DEFS
+// ================================================================
+const CHARS_DEF = [
+  {id:'tito',name:'TITO',emoji:'🏎️',classe:'Esportista / Marit Batejat',
+   desc:'Maratonià i amant dels cotxes. La dona li va rebentar el timpà. No pot venir.',
+   vida:8,aguante:9,festa:5,available:false,unavailReason:'Timpà al frigorífic 👂💥',
+   habilitat:'🚗 SPRINT: Avança ràpid però +mareig'},
+  {id:'edgar',name:'EDGAR',emoji:'🎯',classe:'Tirador Professional',
+   desc:'Punteria pro. Avui competeix a València. Fa gym però la birra guanya sempre.',
+   vida:7,aguante:7,festa:4,available:false,unavailReason:'A Valencia a competir 🏹🚅',
+   habilitat:'🎯 TRET: Elimina obstacle sec'},
+  {id:'xardo',name:'XARDO',emoji:'✨',classe:"L'Ànima de la Festa / Curandero",
+   desc:'El mac del grup. Sempre a tope. Pot ressuscitar un company quasi KO. Perill amb Jesús.',
+   vida:7,aguante:6,festa:10,available:true,
+   habilitat:'✨ MÀGIA: Cura company quasi KO (1 cop)'},
+  {id:'jordi',name:'JORDI',emoji:'🚽',classe:'Mestre / Rei del Lavabo',
+   desc:'Ex-fester reconvertit. Clau WC VIP. Necessita anar de ventre sovint.',
+   vida:6,aguante:7,festa:6,available:true,
+   habilitat:'🚽 WC VIP: Cura grup vida+mareig (2 cops)'},
+  {id:'jesus',name:'JESÚS',emoji:'🎸',classe:'Fuster / Cantant Emergent',
+   desc:'Seguidor de festa. El seu single cura el grup i guanya 50€. Combo letal amb Xardo.',
+   vida:7,aguante:8,festa:9,available:true,
+   habilitat:'🎸 EL SINGLE: Cura grup +50€ (1 cop)'},
+  {id:'cristian',name:'CRISTIAN',emoji:'🌀',classe:'El Convençut / Begut Màxim',
+   desc:'No sol sortir però quan surt la munta. Es deixa liar per qualsevol. Alt risc.',
+   vida:5,aguante:4,festa:8,available:true,
+   habilitat:'🌀 LIAT TOTAL: Dobla efectes (perillós) 2 cops'},
+];
+
+const PHASES = [
+  {id:'restaurant',name:'Restaurant El Xampú 🍽️',bg:'🍽️'},
+  {id:'tardeo',name:'El Tardeo 🌅',bg:'🍺'},
+  {id:'castell',name:'Porta del Castell 🏰',bg:'🏰'},
+  {id:'festa',name:'Festa al Castell 🎉',bg:'🎉'},
+  {id:'casa',name:'Tornada a Casa 🏠',bg:'🏠'},
+];
+
+// ================================================================
+// STATE
+// ================================================================
+let G = {};
+function resetGame() {
+  G = {
+    sel:null, party:[], turn:1, phase:0,
+    monedes:30, ended:false, activeChar:0,
+    jordiWC:2, xardoUsed:false, jesusUsed:false, cristianUses:2,
+    xupitosDone:false, tardeoBars:0, tardeoDone:false,
+    castellBouncer:{hp:100,maxHp:100}, castellEntered:false,
+    girlDone:false, bouncerAttempts:0,
+    bladders:{}, skipTurn:{},
+    xardoJesus:false,
+  };
+}
+resetGame();
+
+// ================================================================
+// PARTY
+// ================================================================
+function buildParty(selId) {
+  return CHARS_DEF.filter(c=>c.available).map(c=>({
+    id:c.id, name:c.name, emoji:c.emoji,
+    vida:c.vida*10, maxVida:c.vida*10,
+    mareig:0, alive:true,
+  }));
+}
+
+// ================================================================
+// SCREEN
+// ================================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ================================================================
+// CHAR SELECT
+// ================================================================
+function showCharSelect() {
+  resetGame();
+  const grid = document.getElementById('chars-grid');
+  grid.innerHTML = '';
+  CHARS_DEF.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'char-card' + (!c.available?' unavail':'');
+    div.dataset.id = c.id;
+    div.innerHTML = `
+      ${!c.available?`<div class="unavail-badge">NO DISPONIBLE</div>`:''}
+      <div class="char-header">
+        <div style="font-size:32px">${c.emoji}</div>
+        <div><div class="char-name">${c.name}</div><div class="char-class">${c.classe}</div></div>
+      </div>
+      <div class="char-desc">${c.desc}</div>
+      ${!c.available?`<div style="font-size:5px;color:var(--red);padding:3px;border:1px dashed var(--red)">🚫 ${c.unavailReason}</div>`:''}
+      <div class="stat-row"><div class="stat-label">VIDA</div><div class="stat-bar sv"><div class="stat-fill" style="width:${c.vida*10}%"></div></div></div>
+      <div class="stat-row"><div class="stat-label">AGUANTE</div><div class="stat-bar sa"><div class="stat-fill" style="width:${c.aguante*10}%"></div></div></div>
+      <div class="stat-row"><div class="stat-label">FESTA</div><div class="stat-bar sf"><div class="stat-fill" style="width:${c.festa*10}%"></div></div></div>
+      <div class="char-skill">${c.habilitat}</div>`;
+    if (c.available) div.onclick = () => {
+      G.sel = c.id;
+      document.querySelectorAll('.char-card').forEach(x=>x.classList.remove('sel'));
+      div.classList.add('sel');
+      document.getElementById('start-btn').disabled = false;
+    };
+    grid.appendChild(div);
+  });
+  showScreen('char-screen');
+}
+
+// ================================================================
+// START
+// ================================================================
+function startGame() {
+  if (!G.sel) return;
+  G.party = buildParty(G.sel);
+  G.party.forEach(p=>{ G.bladders[p.id]=15; G.skipTurn[p.id]=false; });
+  G.xardoJesus = G.party.some(p=>p.id==='xardo') && G.party.some(p=>p.id==='jesus');
+  showScreen('game-screen');
+  document.getElementById('battle-log').innerHTML='';
+  addLog('► El sopar ha acabat. Comença la nit...','i');
+  addLog(`► Teniu ${G.monedes}€.`,'i');
+  if (G.xardoJesus) addLog('✨🎸 XARDO + JESÚS junts... Que Déu ens agafi confessats.','m');
+  setTimeout(()=>triggerXupitoEvent(),300);
+}
+
+// ================================================================
+// LOG
+// ================================================================
+function addLog(msg, cls='') {
+  const log = document.getElementById('battle-log');
+  if (!log) return;
+  const d = document.createElement('div');
+  d.className='ll '+cls; d.textContent=msg;
+  log.appendChild(d); log.scrollTop=log.scrollHeight;
+}
+
+// ================================================================
+// EVENT SYSTEM
+// ================================================================
+function showEv(html, closeCb) {
+  const ov=document.getElementById('ev-overlay');
+  document.getElementById('ev-box').innerHTML=html;
+  ov.style.display='flex';
+  ov._closeCb=closeCb||null;
+}
+function closeEv(cb) {
+  document.getElementById('ev-overlay').style.display='none';
+  if(cb) cb();
+}
+
+// ================================================================
+// XUPITO EVENT
+// ================================================================
+function triggerXupitoEvent() {
+  G.xupitosDone=true;
+  G.xupitoQueue = G.party.filter(p=>p.alive).map(p=>({...p,accepted:null}));
+  processXupitoQueue(0);
+}
+
+function processXupitoQueue(idx) {
+  if (idx >= G.xupitoQueue.length) { showXupitoResult(); return; }
+  const q = G.xupitoQueue[idx];
+  const isPlayer = q.id === G.sel;
+  if (!isPlayer) {
+    const def = CHARS_DEF.find(c=>c.id===q.id);
+    G.xupitoQueue[idx].accepted = def.festa>=7 ? true : def.festa<=4 ? false : Math.random()>0.45;
+    processXupitoQueue(idx+1);
+    return;
+  }
+  showEv(`
+    <div class="ev-emoji">🥃</div>
+    <div class="ev-title">EL CAMBRER CONVIDA XUPITOS!</div>
+    <div class="ev-desc">
+      El cambrer s'acosta amb cara de marcat:<br>
+      "<strong>${q.name}</strong>, aquest és per a tu!"<br><br>
+      El grup et mira expectant.<br>
+      Dius que sí o que no?
+    </div>
+    <div class="ev-actions">
+      <button class="btn btn-red" onclick="answerXupito(${idx},true)">🥃 VAI! Xupito!</button>
+      <button class="btn btn-gray" onclick="answerXupito(${idx},false)">🚫 No, gràcies</button>
+    </div>`);
+}
+
+function answerXupito(idx, accepted) {
+  G.xupitoQueue[idx].accepted=accepted;
+  document.getElementById('ev-overlay').style.display='none';
+  processXupitoQueue(idx+1);
+}
+
+function showXupitoResult() {
+  let rows='';
+  G.xupitoQueue.forEach(q=>{
+    const p=G.party.find(x=>x.id===q.id);
+    if(!p) return;
+    if(q.accepted){
+      p.vida=Math.max(0,p.vida-10); p.mareig=Math.min(100,p.mareig+25);
+      G.bladders[p.id]=Math.min(100,(G.bladders[p.id]||0)+15);
+      rows+=`<div style="font-size:5px;color:var(--red);margin:3px 0">${p.emoji} ${p.name}: 🥃 ACCEPTAT — -10 vida, +25 mareig, +bufeta</div>`;
+    } else {
+      rows+=`<div style="font-size:5px;color:var(--green);margin:3px 0">${p.emoji} ${p.name}: 🚫 PASSAT — Net com una patena</div>`;
+    }
+  });
+  showEv(`
+    <div class="ev-emoji">🍻</div>
+    <div class="ev-title">RESUM XUPITOS</div>
+    <div style="margin:10px 0;text-align:left">${rows}</div>
+    <div style="font-size:6px;color:var(--gold);margin:10px 0;text-align:center">Ara toca decidir: tardeo o a casa?</div>
+    <div class="ev-actions">
+      <button class="btn btn-red" onclick="closeEv(goTardeo)">🌅 TARDEO! Anem de bars!</button>
+      <button class="btn btn-gray" onclick="closeEv(skipTardeo)">🏠 Directes a casa</button>
+    </div>`);
+}
+
+function goTardeo() {
+  G.phase=1; G.tardeoDone=true;
+  addLog('🌅 TARDEO ACTIVAT! Primer parada: El Gato Negro!','e');
+  renderGame(); renderActions();
+}
+function skipTardeo() {
+  G.phase=4;
+  addLog('🏠 El grup va directe a casa. Savi.','i');
+  renderGame(); renderActions();
+}
+
+// ================================================================
+// WORLD CANVAS
+// ================================================================
+function drawWorld() {
+  const canvas=document.getElementById('world-canvas');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  // Sky
+  const sg=ctx.createLinearGradient(0,0,0,H*0.6);
+  sg.addColorStop(0,'#0a0a1a'); sg.addColorStop(1,'#1a1040');
+  ctx.fillStyle=sg; ctx.fillRect(0,0,W,H*0.6);
+  // Stars
+  [[50,12],[150,6],[290,22],[430,10],[560,18],[700,12],[120,38],[370,32],[640,40]].forEach(([x,y])=>{ctx.fillStyle='#fff';ctx.fillRect(x,y,2,2);});
+  // Moon
+  ctx.fillStyle='#f5e642'; ctx.beginPath(); ctx.arc(720,25,14,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#1a1040'; ctx.beginPath(); ctx.arc(728,21,11,0,Math.PI*2); ctx.fill();
+  // Ground
+  ctx.fillStyle='#1a2a1a'; ctx.fillRect(0,H*0.6,W,H*0.4);
+  ctx.fillStyle='#2c2c2c'; ctx.fillRect(0,H*0.64,W,H*0.26);
+  ctx.fillStyle='#3a3a3a';
+  for(let i=0;i<W;i+=52){ctx.fillRect(i,H*0.77,24,2);}
+  // Buildings
+  [[0,70,70],[80,50,85],[155,90,58],[222,65,78],[308,55,95],[412,80,62],[482,50,88],[546,75,68],[622,60,92],[718,68,73]].forEach(([bx,bh,bw],i)=>{
+    ctx.fillStyle=['#1a1a2e','#16213e','#0f3460'][i%3];
+    ctx.fillRect(bx,H*0.6-bh,bw-2,bh);
+    ctx.fillStyle='#f5c518';
+    for(let wy=H*0.6-bh+8;wy<H*0.6-12;wy+=15){
+      for(let wx=bx+7;wx<bx+bw-9;wx+=13){
+        if(Math.random()>0.55) ctx.fillRect(wx,wy,6,6);
+      }
+    }
+  });
+  // Phase path
+  const icons=['🍽️','🌅','🏰','🎉','🏠'];
+  const sx=50,ex=W-50,step=(ex-sx)/(PHASES.length-1);
+  for(let i=0;i<PHASES.length;i++){
+    const lx=sx+i*step;
+    if(i<PHASES.length-1){
+      ctx.strokeStyle=i<G.phase?'#f5c518':'#444';
+      ctx.lineWidth=2; ctx.setLineDash([5,4]);
+      ctx.beginPath(); ctx.moveTo(lx,H*0.69); ctx.lineTo(lx+step,H*0.69); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.fillStyle=i<=G.phase?'#f5c518':'#555';
+    ctx.fillRect(lx-4,H*0.69-4,8,8);
+    if(i===G.phase){ctx.fillStyle='rgba(245,197,24,0.2)';ctx.fillRect(lx-10,H*0.69-10,20,20);}
+    ctx.font='12px serif'; ctx.textAlign='center'; ctx.textBaseline='bottom';
+    ctx.fillText(icons[i],lx,H*0.69-8);
+  }
+  // Party
+  const phX=sx+G.phase*step;
+  G.party.filter(p=>p.alive).forEach((p,i)=>{
+    const px=Math.max(18,Math.min(W-18,phX-25+i*18));
+    ctx.font='14px serif'; ctx.textAlign='center'; ctx.textBaseline='bottom';
+    ctx.fillText(CHARS_DEF.find(c=>c.id===p.id).emoji,px,H*0.67);
+    if(i===G.activeChar){ctx.fillStyle='#f5c518';ctx.fillRect(px-3,H*0.67-18,6,2);}
+  });
+}
+
+// ================================================================
+// BLADDER
+// ================================================================
+function renderBladders() {
+  const sec=document.getElementById('bladder-section');
+  sec.innerHTML='';
+  G.party.forEach(p=>{
+    if(!p.alive) return;
+    const b=G.bladders[p.id]||0;
+    const col=b>80?'#e74c3c':b>60?'#f39c12':'#00bcd4';
+    const d=document.createElement('div');
+    d.className='bl-entry';
+    d.innerHTML=`<div class="bl-label">${p.emoji}💧</div><div class="bl-bar-out"><div class="bl-bar-in" style="width:${b}%;background:${col}"></div></div><div style="font-size:4px;color:${col}">${Math.round(b)}%</div>`;
+    sec.appendChild(d);
+  });
+}
+
+function fillBladders(amt) {
+  G.party.forEach(p=>{
+    if(!p.alive) return;
+    G.bladders[p.id]=Math.min(100,(G.bladders[p.id]||0)+amt);
+    if(G.bladders[p.id]>=100) addLog(`💦 ${p.name} al LÍMIT! Ha de fer pipi ARA!`,'bl');
+  });
+}
+
+function emptyBladder(p) {
+  G.bladders[p.id]=0;
+  healChar(p,10);
+  addLog(`💧 ${p.name} alleugerit. +10 vida!`,'bl');
+}
+
+// ================================================================
+// RENDER GAME
+// ================================================================
+function renderGame() {
+  const ph=PHASES[G.phase];
+  document.getElementById('hud-phase').textContent=ph.name;
+  document.getElementById('money-disp').textContent=G.monedes;
+  document.getElementById('turn-num').textContent=G.turn;
+  document.getElementById('loc-tag').innerHTML=`📍 ${ph.name} — Torn <span id="turn-num">${G.turn}</span>`;
+  document.getElementById('scene-bg').textContent=ph.bg;
+  renderPartyBars(); renderBladders(); renderBattleScene(); drawWorld();
+}
+
+function renderPartyBars() {
+  const c=document.getElementById('party-bars'); c.innerHTML='';
+  G.party.forEach((p,i)=>{
+    const def=CHARS_DEF.find(x=>x.id===p.id);
+    const d=document.createElement('div');
+    d.className='party-bar'+(i===G.activeChar&&p.alive?' act':'');
+    const b=G.bladders[p.id]||0;
+    d.innerHTML=`<div class="pb-name">${def.emoji} ${p.name}</div>
+      <div class="pb-stats">
+        <div class="pb-s ${!p.alive?'ko':''}"><span>${p.alive?Math.round(p.vida):'KO'}</span>❤️</div>
+        <div class="pb-s dr"><span>${Math.round(p.mareig)}%</span>🌀</div>
+        <div class="pb-s bl"><span>${Math.round(b)}%</span>💧</div>
+      </div>`;
+    c.appendChild(d);
+  });
+}
+
+function renderBattleScene() {
+  const as=document.getElementById('ally-side'); const es=document.getElementById('enemy-side');
+  as.innerHTML=''; es.innerHTML='';
+  G.party.forEach((p,i)=>{
+    const def=CHARS_DEF.find(c=>c.id===p.id);
+    const d=document.createElement('div'); d.className='b-unit';
+    const vc=p.vida>50?'g':p.vida>20?'o':'r';
+    d.innerHTML=`<div style="font-size:${p.alive?22:16}px;opacity:${p.alive?1:0.3};${!p.alive?'transform:rotate(90deg)':''}">${def.emoji}</div>
+      <div class="b-name">${p.name}</div>
+      <div class="b-hp ${vc}">${p.alive?Math.round(p.vida)+'❤️':'💀'}</div>
+      ${p.mareig>35?'<div style="font-size:9px">🌀</div>':''}
+      ${(G.bladders[p.id]||0)>70?'<div style="font-size:9px">💧</div>':''}
+      ${i===G.activeChar&&p.alive?'<div style="font-size:6px;color:var(--gold)">◄</div>':''}`;
+    as.appendChild(d);
+  });
+  const ph=PHASES[G.phase];
+  const d=document.createElement('div'); d.className='b-unit';
+  d.innerHTML=`<div style="font-size:32px">${ph.bg}</div><div class="b-name" style="color:var(--gold);font-size:4px;text-align:center;max-width:80px">${ph.name}</div>`;
+  es.appendChild(d);
+}
+
+// ================================================================
+// ACTIONS
+// ================================================================
+function renderActions() {
+  const grid=document.getElementById('act-grid');
+  const title=document.getElementById('act-title');
+  const ind=document.getElementById('turn-ind');
+  grid.innerHTML='';
+
+  let ap=G.party[G.activeChar];
+  if(!ap||!ap.alive){advanceTurn();renderGame();renderActions();return;}
+  if(G.skipTurn[ap.id]){
+    addLog(`⏳ ${ap.name} espera al WC... perd torn.`,'bl');
+    G.skipTurn[ap.id]=false;
+    advanceTurn();renderGame();renderActions();return;
+  }
+
+  const def=CHARS_DEF.find(c=>c.id===ap.id);
+  ind.textContent=`TORN DE: ${ap.name} ${def.emoji}`;
+  title.textContent=`⚔️ ${ap.name}, QUÈ FAS?`;
+
+  const ph=PHASES[G.phase].id;
+  const bladder=G.bladders[ap.id]||0;
+  const acts=[];
+
+  // BLADDER URGENT (priority)
+  if(bladder>=90){
+    acts.push({l:'💦 EMERGÈNCIA PIPI!',c:'bl-btn danger',d:'Bufeta al límit!',fn:()=>showWCChoice(ap)});
+  }
+
+  // PHASE ACTIONS
+  if(ph==='restaurant'){
+    acts.push({l:'🌅 Anar al Tardeo',c:'walk',d:'Bars i més bars',fn:()=>{closeEv(goTardeo);}});
+    acts.push({l:'🏠 A casa directe',c:'taxi',d:'Savi però avorrit',fn:()=>{closeEv(skipTardeo);}});
+  } else if(ph==='tardeo'){
+    if(G.tardeoBars<3){
+      acts.push({l:`🍺 Entrar al bar ${G.tardeoBars+1}/3`,c:'drink',d:'-10 vida, +20 mareig',fn:()=>{
+        G.tardeoBars++;
+        applyAll(-10,20,12);
+        addLog(`🍺 Bar ${G.tardeoBars}/3! ${G.tardeoBars<3?'El grup aguanta...':'Prou!'}`,G.tardeoBars<3?'b':'e');
+        if(G.tardeoBars>=3){addLog('🏰 El Castell us crida!','e');setTimeout(()=>startCastleApproach(),500);}
+      }});
+    }
+    acts.push({l:'🏰 Anar al Castell',c:'special',d:'Saltar tardeo',fn:()=>startCastleApproach()});
+    acts.push({l:'🏠 A casa ja',c:'taxi',d:'Prou festa',fn:()=>{G.phase=4;addLog('🏠 Prou per avui.','i');}});
+  } else if(ph==='castell'){
+    acts.push({l:'💬 Combat d\'idees',c:'idea',d:'Pokémon vs Porter!',fn:()=>showBouncerOptions()});
+    acts.push({l:'🏠 Deixar-ho córrer',c:'taxi',d:'A casa directe',fn:()=>{G.phase=4;addLog('🏠 Millor no arriscar.','i');}});
+  } else if(ph==='festa'){
+    if(!G.girlDone){
+      acts.push({l:'🕺 Ballar a la festa',c:'walk',d:'Pot passar qualsevol cosa...',fn:()=>{
+        if(Math.random()>0.45) showGirlFallsEvent();
+        else{addLog('🕺 Ballant! La festa mola molt!','g');healAll(5);}
+      }});
+    }
+    acts.push({l:'🏠 Marxar a casa',c:'taxi',d:'La nit ha estat epica',fn:()=>{G.phase=4;addLog('🏠 Hora de marxar. Ha estat EPICA!','e');}});
+    acts.push({l:'🎉 Seguir la festa',c:'walk',d:'+bufeta, -vida passiva',fn:()=>{applyAll(-5,5,15);addLog('🎉 La festa segueix! Però el cos diu que prou...','b');}});
+  } else if(ph==='casa'){
+    acts.push({l:'🏠 ARRIBAR A CASA!',c:'special',d:'Final de la nit!',fn:()=>endGame(true)});
+    acts.push({l:'🚕 Trucar taxi',c:'taxi',d:'15€, segur i ràpid',fn:()=>{
+      if(G.monedes<15){addLog('💸 Sense diners per taxi!','b');return;}
+      G.monedes-=15;addLog('🚕 Taxi! Tothom a dins!','g');endGame(true);
+    }});
+    acts.push({l:'🚶 Caminar',c:'walk',d:'Gratis però -5 vida',fn:()=>{applyAll(-5,0,5);addLog('🚶 Caminant cap a casa...',G.party.filter(p=>p.alive).some(p=>p.vida<20)?'b':'i');}});
+  }
+
+  // WC (if bladder >= 50)
+  if(bladder>=50 && bladder<90){
+    acts.push({l:'🚻 Fer pipi',c:'bl-btn',d:'Buida bufeta',fn:()=>showWCChoice(ap)});
+  }
+
+  // Water always
+  acts.push({l:'💧 Beure aigua',c:'water',d:'+10 vida, -10 mareig',fn:()=>{
+    healChar(ap,10);ap.mareig=Math.max(0,ap.mareig-10);
+    addLog(`💧 ${ap.name} beu aigua. Millora.`,'g');
+  }});
+
+  // SPECIALS
+  if(ap.id==='jordi'&&G.jordiWC>0){
+    acts.push({l:`🚽 WC VIP (${G.jordiWC}x)`,c:'toilet',d:'Grup +20 vida -mareig',fn:()=>{
+      G.jordiWC--;
+      G.party.forEach(p=>{if(p.alive){healChar(p,20);p.mareig=Math.max(0,p.mareig-20);G.bladders[p.id]=Math.max(0,(G.bladders[p.id]||0)-25);}});
+      addLog('🚽 JORDI: WC VIP! Tots recuperats!','g');
+    }});
+  }
+  if(ap.id==='xardo'&&!G.xardoUsed){
+    acts.push({l:'✨ Màgia Festa',c:'magic',d:'Cura company quasi KO',fn:()=>{
+      const t=G.party.filter(p=>p.alive&&p.vida<30);
+      if(!t.length){addLog('✨ Xardo vol curar però ningú ho necessita.','m');return;}
+      G.xardoUsed=true;
+      const target=t[0];
+      healChar(target,35);target.mareig=Math.max(0,target.mareig-20);
+      addLog(`✨ MÀGIA DE XARDO! ${target.name} +35 vida!`,'m');
+    }});
+  }
+  if(ap.id==='jesus'&&!G.jesusUsed){
+    acts.push({l:'🎸 El Single',c:'special',d:'Grup cura +50€',fn:()=>{
+      G.jesusUsed=true;
+      healAll(15);G.monedes+=50;
+      addLog('🎸 EL SINGLE SONA! Tothom canta!','m');
+      addLog(`💰 +50€! Ara ${G.monedes}€`,'g');
+      if(G.xardoJesus){healAll(15);addLog('✨🎸 COMBO! +15 vida extra!','m');}
+    }});
+  }
+  if(ap.id==='cristian'&&G.cristianUses>0){
+    acts.push({l:`🌀 Liat Total (${G.cristianUses}x)`,c:'magic',d:'Dobla efectes+riscos',fn:()=>{
+      G.cristianUses--;
+      ap.mareig=Math.min(100,ap.mareig+15);
+      G.bladders[ap.id]=Math.min(100,(G.bladders[ap.id]||0)+20);
+      healChar(ap,10);
+      addLog('🌀 CRISTIAN S\'HA LIAT TOTAL! Efectes dobles però la bufeta crida!','m');
+    }});
+  }
+
+  // Render
+  acts.forEach(a=>{
+    const btn=document.createElement('button');
+    btn.className=`ab ${a.c}`;
+    btn.innerHTML=`${a.l}<div class="ab-cost">${a.d}</div>`;
+    btn.onclick=()=>{
+      a.fn();
+      checkBladders();checkAlive();
+      if(!G.ended){advanceTurn();renderGame();renderActions();}
+    };
+    grid.appendChild(btn);
+  });
+}
+
+// ================================================================
+// WC CHOICE
+// ================================================================
+function showWCChoice(p) {
+  showEv(`
+    <div class="ev-emoji">🚻</div>
+    <div class="ev-title">NECESSITES ANAR AL WC</div>
+    <div class="ev-desc">
+      La bufeta de <strong>${p.name}</strong> ja no espera més.<br>
+      On ho fas?
+    </div>
+    <div class="ev-actions">
+      <button class="btn btn-blue" onclick="wcProper('${p.id}')">🚻 WC del local<br><span style="font-size:4px;color:var(--gray)">Segur però perds 1 torn</span></button>
+      <button class="btn btn-red" onclick="wcStreet('${p.id}')">🌳 Al carrer / racó<br><span style="font-size:4px;color:var(--red)">Ràpid! 35% de multa (25€)</span></button>
+    </div>`);
+}
+
+function wcProper(id) {
+  document.getElementById('ev-overlay').style.display='none';
+  const p=G.party.find(x=>x.id===id);
+  G.skipTurn[id]=true;
+  emptyBladder(p);
+  addLog(`🚻 ${p.name} va al WC del local. Perd el proper torn.`,'bl');
+  advanceTurn();renderGame();renderActions();
+}
+
+function wcStreet(id) {
+  document.getElementById('ev-overlay').style.display='none';
+  const p=G.party.find(x=>x.id===id);
+  emptyBladder(p);
+  const caught=Math.random()<0.35;
+  if(caught){
+    addLog(`🚔 ${p.name} ENXAMPAT! Multa 25€ i vergonya eterna!`,'b');
+    G.monedes=Math.max(0,G.monedes-25);
+    p.mareig=Math.min(100,p.mareig+10);
+  } else {
+    addLog(`😅 ${p.name} s'ha salvat. Ningú ha vist res. (De moment.)`,'g');
+  }
+  advanceTurn();renderGame();renderActions();
+}
+
+// ================================================================
+// CASTLE APPROACH
+// ================================================================
+function startCastleApproach() {
+  G.phase=2;
+  showEv(`
+    <div class="ev-emoji">🏰</div>
+    <div class="ev-title">FESTA AL CASTELL!</div>
+    <div class="ev-desc">
+      Unes noies us aturen al carrer:<br>
+      "<em>Hola! Fem festa al Castell! Veniu!</em>"<br><br>
+      El grup es mira. La nit és jove.<br>
+      Però... les entrades ja estan esgotades.
+    </div>
+    <div class="ev-actions">
+      <button class="btn btn-red" onclick="closeEv(showBouncerOptions)">🏰 Intentem entrar!</button>
+      <button class="btn btn-gray" onclick="closeEv(skipCastle)">🏠 Millor a casa</button>
+    </div>`);
+}
+
+function skipCastle() {
+  G.phase=4;addLog('🏠 El grup va a casa directe.','i');
+  renderGame();renderActions();
+}
+
+function showBouncerOptions() {
+  G.bouncerAttempts++;
+  const att=G.bouncerAttempts>1?` (Intent ${G.bouncerAttempts})`:' ';
+  showEv(`
+    <div class="ev-emoji">💪</div>
+    <div class="ev-title">EL PORTER${att}</div>
+    <div class="ev-desc">
+      El porter us bloca. "No hi ha entrades."<br>
+      Com ho solucioneu?
+    </div>
+    <div class="ev-actions">
+      <button class="btn btn-gold" onclick="closeEv(startBouncerBattle)">💬 COMBAT D'IDEES (Pokémon)</button>
+      <button class="btn btn-red" onclick="closeEv(trySneak)">🫣 Colar-nos</button>
+      <button class="btn btn-blue" onclick="closeEv(tryBribe)">💰 Subornar (20€)</button>
+      <button class="btn btn-gray" onclick="closeEv(skipCastle)">🏠 Marxar</button>
+    </div>`);
+}
+
+function trySneak() {
+  const r=Math.random();
+  if(r>0.6){addLog('🫣 El grup s\'escola! Ningú ha vist res!','g');enterCastle();}
+  else if(r>0.3){addLog('🫣 Alguns s\'han colat, altres pillats. Tensió!','b');applyAll(-10,5,5);showBouncerOptions();}
+  else{addLog('🫣 El porter us veu! "Fora!" -15 vida de vergonya.','b');applyAll(-15,10,8);showBouncerOptions();}
+  renderGame();
+}
+
+function tryBribe() {
+  if(G.monedes<20){addLog('💸 Sense 20€ per subornar!','b');showBouncerOptions();return;}
+  G.monedes-=20;
+  if(Math.random()>0.4){addLog('💰 El porter agafa els diners. "Passeu, passeu..."','g');enterCastle();}
+  else{addLog('💰 Agafa els diners i nega l\'entrada. Increïble.','b');showBouncerOptions();}
+  renderGame();
+}
+
+// ================================================================
+// BOUNCER POKEMON BATTLE
+// ================================================================
+function startBouncerBattle() {
+  G.castellBouncer={hp:100,maxHp:100};
+  const playerP=G.party.find(p=>p.id===G.sel&&p.alive)||G.party.find(p=>p.alive);
+  showEv(`
+    <div class="pkm-battle">
+      <div class="pkm-title">⚔️ COMBAT D'IDEES! ⚔️</div>
+      <div class="pkm-combatants">
+        <div class="pkm-comb">
+          <div class="pkm-comb-name">${playerP.emoji} ${playerP.name}</div>
+          <div class="pkm-hp-bar"><div class="pkm-hp-fill" id="pkm-ph" style="width:${playerP.vida}%"></div></div>
+          <div class="pkm-hp-text" id="pkm-pht">${Math.round(playerP.vida)}/100</div>
+        </div>
+        <div style="font-size:18px;align-self:center;color:var(--gold)">VS</div>
+        <div class="pkm-comb">
+          <div class="pkm-comb-name">💪 PORTER</div>
+          <div class="pkm-hp-bar"><div class="pkm-hp-fill" id="pkm-bh" style="width:100%"></div></div>
+          <div class="pkm-hp-text" id="pkm-bht">100/100</div>
+        </div>
+      </div>
+      <div class="pkm-log" id="pkm-log">El porter us mira fixament. Qui parla primer?</div>
+      <div class="pkm-moves">
+        <button class="pkm-move" id="pm1" onclick="bouncerMove('encant',30,'Que guapos que som, no?')">😄 Encantar<br><span style="font-size:4px">-30HP (si funciona)</span></button>
+        <button class="pkm-move" id="pm2" onclick="bouncerMove('raona',20,'Escolti, som pares de família...')">🤓 Raonar<br><span style="font-size:4px">-20HP segur</span></button>
+        <button class="pkm-move" id="pm3" onclick="bouncerMove('humiliar',40,'Ei porter, agrada els pares?')">😂 Humiliar<br><span style="font-size:4px">-40HP o +20 en contra</span></button>
+        <button class="pkm-move" id="pm4" onclick="bouncerMove('noies',50,'Les noies ens han dit que passem!')">💃 Tirar de noies<br><span style="font-size:4px">-50HP o -15 vida teva</span></button>
+      </div>
+    </div>`);
+}
+
+function bouncerMove(type,baseDmg,quote) {
+  ['pm1','pm2','pm3','pm4'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=true;});
+  const playerP=G.party.find(p=>p.id===G.sel&&p.alive)||G.party.find(p=>p.alive);
+  const pkLog=document.getElementById('pkm-log');
+  const roll=Math.random();
+  let dmg=baseDmg,pDmg=0,msg='';
+
+  if(type==='encant'){
+    dmg=roll>0.3?30:10;
+    msg=roll>0.3?`😄 "${quote}" — Somriu! -${dmg}HP!`:`😄 "${quote}" — No s'impressiona. -${dmg}HP.`;
+  } else if(type==='raona'){
+    dmg=20;pDmg=roll<0.35?10:0;
+    msg=`🤓 "${quote}" — ${pDmg?'El porter s\'impacient: -'+pDmg+' vida.':'Argumentació correcta. -20HP.'}`;
+  } else if(type==='humiliar'){
+    if(roll>0.5){dmg=40;msg=`😂 "${quote}" — CRÍTIC! El porter s'empegueeix. -40HP!`;}
+    else{dmg=0;pDmg=20;msg=`😂 "${quote}" — S'ofèn. -${pDmg} vida teva.`;}
+  } else if(type==='noies'){
+    if(roll>0.4){dmg=50;msg=`💃 "${quote}" — Ho confirma! EFECTIU! -50HP!`;}
+    else{dmg=5;pDmg=15;msg=`💃 "${quote}" — Les noies no el coneixen. Vergonya. -${pDmg} vida.`;}
+  }
+
+  G.castellBouncer.hp=Math.max(0,G.castellBouncer.hp-dmg);
+  if(pDmg>0) playerP.vida=Math.max(0,playerP.vida-pDmg);
+
+  let counter='';
+  if(G.castellBouncer.hp>0){
+    const cDmg=Math.floor(Math.random()*12)+5;
+    playerP.vida=Math.max(0,playerP.vida-cDmg);
+    counter=` | Porter: "${['No coléis.','Llista és llista.','Pageu entrada!'][Math.floor(Math.random()*3)]}" -${cDmg} vida.`;
+  }
+
+  if(pkLog) pkLog.textContent=msg+counter;
+
+  // Update bars
+  const updateBar=(id,val,max)=>{const el=document.getElementById(id);if(el){el.style.width=(val/max*100)+'%';el.style.background=val>50?'var(--green)':val>25?'var(--gold)':'var(--red)';}};
+  const updateTxt=(id,val)=>{const el=document.getElementById(id);if(el)el.textContent=`${Math.round(val)}/100`;};
+  updateBar('pkm-ph',playerP.vida,playerP.maxVida);
+  updateBar('pkm-bh',G.castellBouncer.hp,G.castellBouncer.maxHp);
+  updateTxt('pkm-pht',playerP.vida);
+  updateTxt('pkm-bht',G.castellBouncer.hp);
+
+  setTimeout(()=>{
+    if(G.castellBouncer.hp<=0){
+      document.getElementById('ev-overlay').style.display='none';
+      addLog('🏆 VICTÒRIA! El porter s\'ha convençut! Passeu!','g');
+      enterCastle();
+    } else if(playerP.vida<=0){
+      document.getElementById('ev-overlay').style.display='none';
+      addLog('💀 Massa borratxos per argumentar. El porter us rebutja.','b');
+      playerP.alive=false;checkAlive();
+      if(!G.ended) showBouncerOptions();
+    } else {
+      ['pm1','pm2','pm3','pm4'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=false;});
+    }
+  },1100);
+}
+
+function enterCastle() {
+  G.phase=3;G.castellEntered=true;
+  addLog('🎉 DINS! La festa és INCREÏBLE!','e');
+  fillBladders(12);
+  renderGame();renderActions();
+}
+
+// ================================================================
+// GIRL FALLS
+// ================================================================
+function showGirlFallsEvent() {
+  G.girlDone=true;
+  showEv(`
+    <div class="ev-emoji">💃😱</div>
+    <div class="ev-title">UNA NOIA CAU!</div>
+    <div class="ev-desc">
+      Estàs ballant i de sobte...<br>
+      Una noia rellisca i cau de cara<br>
+      directament sobre la teva cara.<br><br>
+      💥 PLAF! Nas contra nas.<br><br>
+      Tots et miren. Ella t'olor de ginebra.<br>
+      Que fas?
+    </div>
+    <div class="ev-actions">
+      <button class="btn btn-green" onclick="girlReact('ajuda')">🤗 Ajudar-la a aixecar-se</button>
+      <button class="btn btn-red" onclick="girlReact('riure')">😂 Riure descontroladament</button>
+      <button class="btn btn-blue" onclick="girlReact('foto')">📸 Foto per al grup de WhatsApp</button>
+      <button class="btn btn-gray" onclick="girlReact('fugir')">🏃 Fugir discretament</button>
+    </div>`);
+}
+
+function girlReact(type) {
+  document.getElementById('ev-overlay').style.display='none';
+  const playerP=G.party.find(p=>p.id===G.sel&&p.alive);
+  const reactions={
+    ajuda:{log:'🤗 L\'ajudes! Ella somriu. "+karma!" +15 vida adrenalina!',vida:15,mareig:0},
+    riure:{log:'😂 Rius tant que et fas mal. -10 vida, però que mems!',vida:-10,mareig:15},
+    foto:{log:'📸 Foto enviada al grup. Hores de mems garantides. +10 vida (adrenalina)',vida:10,mareig:5},
+    fugir:{log:'🏃 Fuges i ensopegues amb un altre ballador. -15 vida.',vida:-15,mareig:5},
+  };
+  const r=reactions[type];
+  addLog(r.log,r.vida>0?'g':'b');
+  if(playerP){
+    if(r.vida>0) healChar(playerP,r.vida);
+    else applyDmg(playerP,-r.vida);
+    playerP.mareig=Math.max(0,Math.min(100,playerP.mareig+r.mareig));
+  }
+  renderGame();renderActions();
+}
+
+// ================================================================
+// HELPERS
+// ================================================================
+function applyAll(vida,mareig,bladder) {
+  G.party.forEach(p=>{
+    if(!p.alive) return;
+    if(vida<0) applyDmg(p,-vida);
+    else healChar(p,vida);
+    p.mareig=Math.max(0,Math.min(100,p.mareig+mareig));
+    G.bladders[p.id]=Math.max(0,Math.min(100,(G.bladders[p.id]||0)+bladder));
+  });
+}
+function healAll(amt){G.party.forEach(p=>{if(p.alive)healChar(p,amt);});}
+function applyDmg(p,dmg){p.vida=Math.max(0,p.vida-dmg);if(p.vida<=0){p.vida=0;p.alive=false;addLog(`💀 ${p.name} ha caigut! KO!`,'b');}}
+function healChar(p,amt){p.vida=Math.min(p.maxVida,p.vida+amt);}
+
+function checkBladders(){
+  G.party.forEach(p=>{
+    if(!p.alive) return;
+    const b=G.bladders[p.id]||0;
+    if(b>=100){applyDmg(p,15);addLog(`💦 ${p.name} s'ha mullat! -15 vida! VERGONYA MÀXIMA!`,'bl');G.bladders[p.id]=0;}
+  });
+}
+function checkAlive(){
+  if(G.party.filter(p=>p.alive).length===0&&!G.ended) endGame(false);
+}
+
+function advanceTurn(){
+  G.turn++;
+  G.party.forEach(p=>{
+    if(!p.alive) return;
+    const d=Math.floor(p.mareig/25);
+    if(d>0) applyDmg(p,d);
+    G.bladders[p.id]=Math.min(100,(G.bladders[p.id]||0)+(G.phase>=1?9:5));
+  });
+  checkBladders();checkAlive();
+  if(G.ended) return;
+  let next=(G.activeChar+1)%G.party.length;
+  let tries=0;
+  while(!G.party[next].alive&&tries<G.party.length){next=(next+1)%G.party.length;tries++;}
+  G.activeChar=next;
+}
+
+// ================================================================
+// END GAME
+// ================================================================
+function endGame(won) {
+  G.ended=true;
+  const alive=G.party.filter(p=>p.alive);
+  let title,msg;
+  if(won){
+    const avg=alive.reduce((s,p)=>s+p.vida,0)/(alive.length||1);
+    if(avg>70&&alive.length===G.party.length){title='🏆 LLEGENDA DE LA NIT!';msg='Tothom arriba com un campeó. Les dones aplaudeixen (en silenci). Mite creat per a sempre.';}
+    else if(alive.length>=G.party.length-1){title='🎉 MISSIÓ COMPLETADA!';msg='Heu arribat a casa. Cansats, bruts, però vius. Fins l\'any que ve!';}
+    else if(alive.length>=2){title='😅 SUPERVIVENTS!';msg='Alguns han quedat pel camí però la majoria ha arribat. Suficient.';}
+    else{title='😬 JUST...';msg='Queda un pare dret. N\'hi ha prou. Miracle de la resistència humana.';}
+  } else {
+    title='💀 GAME OVER';msg='El grup ha caigut. El kebab, el porter i la nit han guanyat. Tornen a intentar-ho dissabte que ve.';
+  }
+  document.getElementById('end-title').textContent=title;
+  document.getElementById('end-title').className=`end-title ${won?'win':'lose'}`;
+  document.getElementById('end-msg').textContent=msg;
+  const phMax=PHASES[Math.min(G.phase,PHASES.length-1)].name;
+  document.getElementById('end-stats').innerHTML=`
+    <div class="end-stat">FASE MÀXIMA: <span>${phMax}</span></div>
+    <div class="end-stat">TORNS: <span>${G.turn}</span></div>
+    <div class="end-stat">DINERS: <span>${G.monedes}€</span></div>
+    <div class="end-stat">BARS TARDEO: <span>${G.tardeoBars}/3</span></div>
+    <div class="end-stat">CASTELL: <span>${G.castellEntered?'✅ Entrats!':'❌ No'}</span></div>
+    <div class="end-stat">SUPERVIVENTS: <span>${alive.length}/${G.party.length}</span></div>
+    ${alive.map(p=>`<div class="end-stat">${CHARS_DEF.find(c=>c.id===p.id).emoji} ${p.name}: <span>${Math.round(p.vida)}❤️ ${Math.round(p.mareig)}%🌀</span></div>`).join('')}`;
+  showScreen('end-screen');
+}
+
+// ================================================================
+// HELP
+// ================================================================
+function showHelp(){
+  alert(
+    "🍺 PARES DEL COLE — COM JUGAR\n\n"+
+    "FASES DE LA NIT:\n"+
+    "1. Restaurant → El cambrer convida xupitos (decides un a un!)\n"+
+    "2. Tardeo → Visites 3 bars seguits\n"+
+    "3. Porta del Castell → Combat d'idees Pokémon vs Porter!\n"+
+    "   També pots colar-te (35% de ser pillat) o subornar (20€)\n"+
+    "4. Festa al Castell → Noia cau de cara sobre tu!\n"+
+    "5. Casa → Final!\n\n"+
+    "❤️ VIDA: Si arriba a 0 → KO\n"+
+    "🌀 MAREIG: Fa mal passiu cada torn\n"+
+    "💧 BUFETA: Puja amb cada birra/xupito\n"+
+    "   Al 100% → Accidents! -15 vida i vergonya!\n\n"+
+    "WC: Local (segur, -1 torn) o Carrer (ràpid, 35% multa 25€)\n\n"+
+    "COMBOS: Xardo+Jesús = Festa Màxima (+15 vida extra)\n\n"+
+    "🎯 OBJECTIU: Arribar a casa amb almenys 1 pare viu!"
+  );
+}
+
+// BOOT
+showScreen('title-screen');
+</script>
+
+</body>
+</html>
